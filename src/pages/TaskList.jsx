@@ -1,5 +1,4 @@
-import {usecContext} from "react";
-import {ThemeContext} from "../contexts/ThemeContext";
+import {useContext} from "react";
 
 const TaskList = () => {
     return (
