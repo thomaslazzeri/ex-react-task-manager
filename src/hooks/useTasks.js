@@ -17,7 +17,22 @@ const useTasks = () => {
         fetchTasks();
     }, []);
 
-    const addTask = () => { };
+    const addTask = async (newTask) => {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newTask),
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Errore durante la creazione del task");
+        }
+
+        setTasks((prev) => [...prev, data.task]);
+        return data.task;
+    };
+
     const removeTask = () => { };
     const updateTask = () => { };
 

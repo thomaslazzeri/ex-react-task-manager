@@ -1,22 +1,26 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useContext } from "react";
+import { GlobalContext } from "../contexts/GlobalContext";
 
 const symbols = "!@#$%^&*()-_=+[]{}|;:'\\\",.<>?/`~";
 
 const AddTask = () => {
+const {addTask} = useContext(GlobalContext);
+
     const [title, setTitle] = useState("");
     const [error, setError] = useState("");
     const descriptionRef = useRef();
     const statusRef = useRef();
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!title.trim()) {
+        const trimmedTitle = title.trim();
+        if (!trimmedTitle) {
             setError("Il nome del task non può essere vuoto.");
             return;
         }
 
-        if (title.split("").some((char) => symbols.includes(char))) {
+        if (trimmedTitle.split("").some((char) => symbols.includes(char))) {
             setError("Il nome del task non può contenere simboli speciali.");
             return;
         }
@@ -24,12 +28,20 @@ const AddTask = () => {
         setError("");
 
         const newTask = {
-            title: title,
+            title: trimmedTitle,
             description: descriptionRef.current.value,
             status: statusRef.current.value,
         };
 
-        console.log(newTask);
+        try {
+            await addTask(newTask);
+            alert("Task creato con successo!");
+            setTitle("");
+            descriptionRef.current.value = "";
+            statusRef.current.value = "To do";
+        } catch (err) {
+            alert(err.message);
+        }
     };
 
     return (
