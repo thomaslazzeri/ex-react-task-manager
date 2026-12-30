@@ -46,7 +46,23 @@ const useTasks = () => {
         setTasks((prev) => prev.filter((t) => String(t.id) !== String(taskId)));
     };
 
-    const updateTask = () => { };
+    const updateTask = async (taskId, updateData) => {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/tasks/${taskId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updateData),
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Errore durante l'aggiornamento del task");
+        }
+
+        setTasks((prev) =>
+            prev.map((t) => (String(t.id) === String(taskId) ? data.task : t))
+        );
+        return data.task;
+    };
 
     return { tasks, addTask, removeTask, updateTask };
 };
