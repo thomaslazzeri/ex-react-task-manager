@@ -4,10 +4,11 @@ import { GlobalContext } from "../contexts/GlobalContext";
 const symbols = "!@#$%^&*()-_=+[]{}|;:'\\\",.<>?/`~";
 
 const AddTask = () => {
-const {addTask} = useContext(GlobalContext);
+    const { addTask } = useContext(GlobalContext);
 
     const [title, setTitle] = useState("");
     const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const descriptionRef = useRef();
     const statusRef = useRef();
 
@@ -26,6 +27,7 @@ const {addTask} = useContext(GlobalContext);
         }
 
         setError("");
+        setIsSubmitting(true);
 
         const newTask = {
             title: trimmedTitle,
@@ -41,6 +43,8 @@ const {addTask} = useContext(GlobalContext);
             statusRef.current.value = "To do";
         } catch (err) {
             alert(err.message);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -54,26 +58,34 @@ const {addTask} = useContext(GlobalContext);
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Nome del task"
+                        disabled={isSubmitting}
                     />
                     {error && <p style={{ color: "red" }}>{error}</p>}
                 </div>
 
                 <div>
                     <label>Descrizione</label>
-                    <textarea ref={descriptionRef} placeholder="Descrizione" />
+                    <textarea ref={descriptionRef}
+                        placeholder="Descrizione"
+                        disabled={isSubmitting}
+                    />
                 </div>
 
                 <div>
                     <label>Stato</label>
-                    <select ref={statusRef} defaultValue="To do">
+                    <select ref={statusRef}
+                        defaultValue="To do"
+                        disabled={isSubmitting}
+                    >
                         <option value="To do">To do</option>
                         <option value="Doing">Doing</option>
                         <option value="Done">Done</option>
                     </select>
                 </div>
 
-                <button type="submit">Aggiungi Task</button>
-
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Salvataggio..." : "Aggiungi Task"}
+                </button>
             </form>
         </div>
     );

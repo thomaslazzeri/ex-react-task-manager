@@ -8,7 +8,7 @@ const symbols = "!@#$%^&*()-_=+[]{}|;:'\\\",.<>?/`~";
 const TaskDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { tasks, isLoading, removeTask, updateTask } = useContext(GlobalContext);
+    const { tasks, isLoading, error: fetchError, removeTask, updateTask } = useContext(GlobalContext);
 
     const task = tasks.find((t) => String(t.id) === String(id));
 
@@ -17,9 +17,19 @@ const TaskDetail = () => {
     const [description, setDescription] = useState("");
     const [status, setStatus] = useState("To do");
     const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     if (isLoading) {
         return <p>Caricamento task...</p>
+    }
+
+    if (fetchError && !task) {
+        return (
+            <div>
+                <p style={{ color: "red" }}>{fetchError}</p>
+                <Link to="/">Torna alla lista</Link>
+            </div>
+        );
     }
 
     if (!task) {
@@ -54,6 +64,7 @@ const TaskDetail = () => {
         }
 
         setError("");
+        setIsSubmitting(true);
 
         try {
             await updateTask(task.id, {
@@ -65,6 +76,8 @@ const TaskDetail = () => {
             alert("Task aggiornato con successo!");
         } catch (err) {
             alert(err.message);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -72,12 +85,15 @@ const TaskDetail = () => {
         const confirmed = window.confirm("Vuoi davvero eliminare questo task?");
         if (!confirmed) return;
 
+        setIsSubmitting(true);
         try {
             await removeTask(task.id);
             alert("Task eliminato con successo!");
             navigate("/");
         } catch (err) {
             alert(err.message);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -92,10 +108,10 @@ const TaskDetail = () => {
             </p>
 
             <div style={{ display: "flex", gap: "8px" }}>
-                <button type="button" onClick={openEditModal}>
+                <button type="button" onClick={openEditModal} disabled={isSubmitting}>
                     Modifica Task
                 </button>
-                <button type="button" onClick={handleDeleteClick}>
+                <button type="button" onClick={handleDeleteClick} disabled={isSubmitting}>
                     Elimina Task
                 </button>
             </div>
@@ -103,7 +119,7 @@ const TaskDetail = () => {
             <Modal
                 isOpen={isEditOpen}
                 title="Modifica Task"
-                onClose={() => setIsEditOpen(false)}
+                onClose={() => !isSubmitting && setIsEditOpen(false)}
             >
                 <form onSubmit={handleEditSubmit}>
                     <div>
@@ -113,6 +129,7 @@ const TaskDetail = () => {
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Nome del task"
+                            disabled={isSubmitting}
                         />
                         {error && <p style={{ color: "red" }}>{error}</p>}
                     </div>
@@ -122,12 +139,15 @@ const TaskDetail = () => {
                         <textarea value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Descrizione"
+                            disabled={isSubmitting}
                         />
                     </div>
 
                     <div>
                         <label>Stato</label>
-                        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                        <select value={status} onChange={(e) => setStatus(e.target.value)}
+                            disabled={isSubmitting}
+                        >
                             <option value="To do">To do</option>
                             <option value="Doing">Doing</option>
                             <option value="Done">Done</option>
@@ -135,8 +155,13 @@ const TaskDetail = () => {
                     </div>
 
                     <div style={{ marginTop: "12px", display: "flex", gap: "8px" }}>
-                        <button type="submit">Salva modifiche</button>
-                        <button type="button" onClick={() => setIsEditOpen(false)}>
+                        <button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? "Salvataggio..." : "Salva modifiche"}
+                        </button>
+                        <button type="button"
+                            onClick={() => setIsEditOpen(false)}
+                            disabled={isSubmitting}
+                        >
                             Annulla
                         </button>
                     </div>

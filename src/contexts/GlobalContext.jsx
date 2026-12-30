@@ -4,10 +4,10 @@ import useTasks from "../hooks/useTasks";
 const GlobalContext = createContext();
 
 const GlobalProvider = ({ children }) => {
-    const { tasks, addTask, removeTask, updateTask } = useTasks();
+    const { tasks, isLoading, error, addTask, removeTask, updateTask } = useTasks();
 
     return (
-        <GlobalContext.Provider value={{ tasks, addTask, removeTask, updateTask }}>
+        <GlobalContext.Provider value={{ tasks, isLoading, error, addTask, removeTask, updateTask }}>
             {children}
         </GlobalContext.Provider>
     );

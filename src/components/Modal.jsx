@@ -1,8 +1,32 @@
+import { useEffect } from "react";
+
 const Modal = ({ isOpen, title, onClose, children }) => {
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") {
+                onClose();
+            }
+        };
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isOpen, onClose]);
+
     if (!isOpen) return null;
 
     return (
-        <div onClick={onClose}
+        <div
+            onClick={onClose}
+            role="dialog"
+            aria-modal={true}
             style={{
                 position: "fixed",
                 inset: 0,
@@ -26,7 +50,7 @@ const Modal = ({ isOpen, title, onClose, children }) => {
             >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <h2 style={{ margin: 0 }}>{title}</h2>
-                    <button type="button" onClick={onClose}>
+                    <button type="button" onClick={onClose} aria-label="Chiudi modale">
                         X
                     </button>
                 </div>
