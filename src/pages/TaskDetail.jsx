@@ -1,10 +1,11 @@
 import { useContext } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { GlobalContext } from "../contexts/GlobalContext";
 
 const TaskDetail = () => {
     const { id } = useParams();
-    const { tasks } = useContext(GlobalContext);
+    const navigate = useNavigate();
+    const { tasks, removeTask } = useContext(GlobalContext);
 
     const task = tasks.find((t) => String(t.id) === String(id));
 
@@ -17,8 +18,17 @@ const TaskDetail = () => {
         );
     }
 
-    const handleDeleteClick = () => {
-        console.log("Elimino task");
+    const handleDeleteClick = async () => {
+        const confirmed = window.confirm("Vuoi davvero eliminare questo task?");
+        if (!confirmed) return;
+
+        try {
+            await removeTask(task.id);
+            alert("Task eliminato con successo!");
+            navigate("/");
+        } catch (err) {
+            alert(err.message);
+        }
     };
 
     return (

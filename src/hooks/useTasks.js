@@ -33,7 +33,19 @@ const useTasks = () => {
         return data.task;
     };
 
-    const removeTask = () => { };
+    const removeTask = async (taskId) => {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/tasks/${taskId}`, {
+            method: "DELETE",
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Errore durante l'eliminazione del task");
+        }
+
+        setTasks((prev) => prev.filter((t) => String(t.id) !== String(taskId)));
+    };
+
     const updateTask = () => { };
 
     return { tasks, addTask, removeTask, updateTask };
