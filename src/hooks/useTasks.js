@@ -2,15 +2,25 @@ import { useState, useEffect } from "react";
 
 const useTasks = () => {
     const [tasks, setTasks] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
         const fetchTasks = async () => {
+            setIsLoading(true);
+            setError(null);
             try {
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/tasks`);
+                if (!response.ok) {
+                    throw new Error("Impossibile caricare i task dal server.");
+                }
                 const data = await response.json();
                 setTasks(data);
             } catch (error) {
                 console.error(error);
+                setError(error.message || "Errore di rete durante il caricamento.");
+            } finally {
+                setIsLoading(false);
             }
         };
 
@@ -64,7 +74,7 @@ const useTasks = () => {
         return data.task;
     };
 
-    return { tasks, addTask, removeTask, updateTask };
+    return { tasks, isLoading, error, addTask, removeTask, updateTask };
 };
 
 export default useTasks;

@@ -8,7 +8,7 @@ const symbols = "!@#$%^&*()-_=+[]{}|;:'\\\",.<>?/`~";
 const TaskDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { tasks, removeTask, updateTask } = useContext(GlobalContext);
+    const { tasks, isLoading, removeTask, updateTask } = useContext(GlobalContext);
 
     const task = tasks.find((t) => String(t.id) === String(id));
 
@@ -17,6 +17,10 @@ const TaskDetail = () => {
     const [description, setDescription] = useState("");
     const [status, setStatus] = useState("To do");
     const [error, setError] = useState("");
+
+    if (isLoading) {
+        return <p>Caricamento task...</p>
+    }
 
     if (!task) {
         return (

@@ -9,7 +9,7 @@ const statusOrder = {
 };
 
 const TaskList = () => {
-    const { tasks } = useContext(GlobalContext);
+    const { tasks, isLoading, error } = useContext(GlobalContext);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -24,6 +24,14 @@ const TaskList = () => {
 
         return () => clearTimeout(timer);
     }, [searchQuery]);
+
+    const hasActiveFilters = searchQuery.trim() !== "" || statusFilter !== "ALL";
+
+    const handleResetFilters = () => {
+        setSearchQuery("");
+        setDebouncedQuery("");
+        setStatusFilter("ALL");
+    };
 
     const handleSort = (column) => {
         if (sortBy === column) {
@@ -64,6 +72,14 @@ const TaskList = () => {
         return sortDirection === "asc" ? " ↑" : " ↓";
     };
 
+    if (isLoading) {
+        return <p>Caricamento task in corso...</p>
+    }
+
+    if (error) {
+        return <p style={{ color: "red" }}>{error}</p>
+    }
+
     return (
         <div>
             <h1>Lista dei Task</h1>
@@ -73,6 +89,7 @@ const TaskList = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cerca per nome..."
                 />
 
                 <select
@@ -84,6 +101,16 @@ const TaskList = () => {
                     <option value="Doing">Doing</option>
                     <option value="Done">Done</option>
                 </select>
+
+                {hasActiveFilters && (
+                    <button type="button" onClick={handleResetFilters}>
+                        Reset filtri
+                    </button>
+                )}
+
+                <span>
+                    {filteredAndSortedTasks.length} / {tasks.length} task
+                </span>
             </div>
 
             <table>
